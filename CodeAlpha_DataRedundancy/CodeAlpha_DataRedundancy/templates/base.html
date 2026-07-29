@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DataShield{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <h4>🧬 CleanData Hub</h4>
+    <span>Intelligent Duplicate Prevention</span>
+  </div>
+  <nav class="sidebar-nav">
+    <ul style="list-style:none;">
+      <li class="nav-item">
+        <a href="/dashboard" class="nav-link-custom {% if active=='dashboard' %}active{% endif %}">
+          <i class="fa fa-chart-pie"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/add" class="nav-link-custom {% if active=='add' %}active{% endif %}">
+          <i class="fa fa-plus-circle"></i> Add Record
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/records" class="nav-link-custom {% if active=='records' %}active{% endif %}">
+          <i class="fa fa-database"></i> View Records
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/duplicate-log" class="nav-link-custom {% if active=='log' %}active{% endif %}">
+          <i class="fa fa-shield-halved"></i> Duplicate Log
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/export" class="nav-link-custom">
+          <i class="fa fa-download"></i> Export CSV
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/logout" class="nav-link-custom" style="color:#ef4444;">
+      <i class="fa fa-sign-out-alt"></i> Logout
+    </a>
+    <p style="font-size:0.72rem;color:var(--text-muted);margin-top:12px;padding:0 4px;">
+      Logged in as <strong>{{ session.get('admin','admin') }}</strong>
+    </p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      {% set cls = 'alert-danger-glass' if cat=='danger' else ('alert-success-glass' if cat=='success' else 'alert-info-glass') %}
+      <div class="alert-glass {{ cls }}">
+        <i class="fa {% if cat=='danger' %}fa-exclamation-circle{% elif cat=='success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

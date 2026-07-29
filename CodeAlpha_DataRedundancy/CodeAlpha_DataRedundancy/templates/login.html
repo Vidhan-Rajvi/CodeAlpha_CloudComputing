@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — DataShield</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:2.5rem;margin-bottom:10px;">🛡️</div>
+      <h2>DataShield</h2>
+      <p class="subtitle">Cloud Data Redundancy Removal System</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert-glass alert-danger-glass">
+          <i class="fa fa-exclamation-circle"></i> {{ msg }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/login">
+      <div class="input-wrap">
+        <label class="form-label-custom">Username</label>
+        <span class="input-icon"><i class="fa fa-user"></i></span>
+        <input type="text" name="username" class="form-control-glass has-icon" placeholder="admin" required autocomplete="username">
+      </div>
+      <div class="input-wrap">
+        <label class="form-label-custom">Password</label>
+        <span class="input-icon"><i class="fa fa-lock"></i></span>
+        <input type="password" name="password" class="form-control-glass has-icon" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary-custom" style="margin-top:8px;">
+        <i class="fa fa-sign-in-alt" style="margin-right:8px;"></i> Sign In
+      </button>
+    </form>
+
+    <p style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:20px;">
+      Default: admin / admin123
+    </p>
+  </div>
+</div>
+</body>
+</html>

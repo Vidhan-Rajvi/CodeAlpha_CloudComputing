@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set active = "add" %}
+{% block title %}Add Record — DataShield{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>➕ Add New Record</h1>
+  <p>Fields are validated in real-time. Duplicate email or phone will be rejected.</p>
+</div>
+
+<div style="max-width:560px;">
+  <div class="glass-card">
+    <form method="POST" action="/add" id="addForm">
+
+      <div class="input-wrap">
+        <label class="form-label-custom">Full Name</label>
+        <span class="input-icon"><i class="fa fa-user"></i></span>
+        <input type="text" name="name" id="name" class="form-control-glass-sm has-icon"
+               placeholder="e.g. Raj Patel" required>
+      </div>
+
+      <div class="input-wrap">
+        <label class="form-label-custom">Email Address</label>
+        <span class="input-icon"><i class="fa fa-envelope"></i></span>
+        <input type="email" name="email" id="email" class="form-control-glass-sm has-icon"
+               placeholder="e.g. raj@gmail.com" required autocomplete="off">
+        <span class="field-badge" id="email-badge" style="display:none;"></span>
+      </div>
+
+      <div class="input-wrap">
+        <label class="form-label-custom">Phone Number</label>
+        <span class="input-icon"><i class="fa fa-phone"></i></span>
+        <input type="text" name="phone" id="phone" class="form-control-glass-sm has-icon"
+               placeholder="e.g. 9876543210" required autocomplete="off">
+        <span class="field-badge" id="phone-badge" style="display:none;"></span>
+      </div>
+
+      <div id="dup-warning" style="display:none;" class="alert-glass alert-danger-glass">
+        <i class="fa fa-exclamation-triangle"></i>
+        <span id="dup-msg">Duplicate detected.</span>
+      </div>
+
+      <button type="submit" class="btn-glass btn-success-glass" style="width:100%;justify-content:center;height:46px;" id="submitBtn">
+        <i class="fa fa-save"></i> Save Record
+      </button>
+    </form>
+  </div>
+
+  <a href="/records" class="btn-glass" style="margin-top:8px;">
+    <i class="fa fa-arrow-left"></i> Back to Records
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let emailOk = true, phoneOk = true;
+
+function setBadge(id, status) {
+  const el = document.getElementById(id + '-badge');
+  el.style.display = 'inline-block';
+  if (status === 'ok') {
+    el.className = 'field-badge badge-ok';
+    el.textContent = '✓ Available';
+  } else if (status === 'dup') {
+    el.className = 'field-badge badge-dup';
+    el.textContent = '✗ Duplicate';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function checkDuplicate() {
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  if (!email && !phone) return;
+
+  fetch('/api/check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, phone })
+  })
+  .then(r => r.json())
+  .then(data => {
+    emailOk = !data.email;
+    phoneOk = !data.phone;
+
+    if (email) setBadge('email', data.email ? 'dup' : 'ok');
+    if (phone) setBadge('phone', data.phone ? 'dup' : 'ok');
+
+    const warn = document.getElementById('dup-warning');
+    const msg  = document.getElementById('dup-msg');
+    if (data.email || data.phone) {
+      let conflicts = [];
+      if (data.email) conflicts.push('Email');
+      if (data.phone) conflicts.push('Phone');
+      msg.textContent = 'Duplicate detected on: ' + conflicts.join(' & ') + '. This record will be rejected.';
+      warn.style.display = 'flex';
+    } else {
+      warn.style.display = 'none';
+    }
+  });
+}
+
+let debounceTimer;
+['email','phone'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(checkDuplicate, 500);
+  });
+});
+</script>
+{% endblock %}

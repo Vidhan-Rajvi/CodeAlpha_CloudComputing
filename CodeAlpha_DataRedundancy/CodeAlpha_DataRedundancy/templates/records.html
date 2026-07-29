@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set active = "records" %}
+{% block title %}Records — DataShield{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <h1>📋 Records</h1>
+    <p>{{ total }} record{{ 's' if total != 1 }} found{{ ' for "' + search + '"' if search else '' }}</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <form method="GET" style="position:relative;">
+      <i class="fa fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.85rem;"></i>
+      <input type="text" name="search" value="{{ search }}"
+             class="form-control-glass-sm" style="padding-left:36px;width:220px;"
+             placeholder="Search name, email, phone…">
+    </form>
+    <a href="/add" class="btn-glass btn-success-glass"><i class="fa fa-plus"></i> Add Record</a>
+    <a href="/export" class="btn-glass"><i class="fa fa-download"></i> Export</a>
+  </div>
+</div>
+
+<div class="glass-card">
+  {% if records %}
+  <div style="overflow-x:auto;">
+    <table class="table-glass">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ loop.index + start }}</td>
+          <td><strong>{{ r.name }}</strong></td>
+          <td style="color:var(--text-muted);">{{ r.email }}</td>
+          <td style="color:var(--text-muted);">{{ r.phone }}</td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">{{ r.created_at.strftime('%d %b %Y') }}</td>
+          <td style="white-space:nowrap;">
+            <a href="/edit/{{ r.id }}" class="btn-sm-edit"><i class="fa fa-pen"></i> Edit</a>
+            <a href="/delete/{{ r.id }}" class="btn-sm-delete"
+               onclick="return confirm('Delete this record?')"><i class="fa fa-trash"></i> Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  {% if pages > 1 %}
+  <div style="display:flex;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;">
+    {% if page > 1 %}
+      <a href="?page={{ page-1 }}&search={{ search }}" class="page-btn">‹ Prev</a>
+    {% endif %}
+    {% for p in range(1, pages+1) %}
+      <a href="?page={{ p }}&search={{ search }}" class="page-btn {% if p==page %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if page < pages %}
+      <a href="?page={{ page+1 }}&search={{ search }}" class="page-btn">Next ›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div style="text-align:center;padding:48px;color:var(--text-muted);">
+    <div style="font-size:3rem;margin-bottom:12px;">📭</div>
+    <p style="font-size:1rem;">No records found{% if search %} for "{{ search }}"{% endif %}.</p>
+    <a href="/add" class="btn-glass btn-success-glass" style="margin-top:16px;display:inline-flex;">
+      <i class="fa fa-plus"></i> Add First Record
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

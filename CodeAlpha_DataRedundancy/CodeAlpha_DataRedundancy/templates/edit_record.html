@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set active = "records" %}
+{% block title %}Edit Record — DataShield{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>✏️ Edit Record #{{ record.id }}</h1>
+  <p>Duplicate email or phone will be rejected on save.</p>
+</div>
+
+<div style="max-width:560px;">
+  <div class="glass-card">
+    <form method="POST">
+      <div class="input-wrap">
+        <label class="form-label-custom">Full Name</label>
+        <span class="input-icon"><i class="fa fa-user"></i></span>
+        <input type="text" name="name" class="form-control-glass-sm has-icon"
+               value="{{ record.name }}" required>
+      </div>
+      <div class="input-wrap">
+        <label class="form-label-custom">Email Address</label>
+        <span class="input-icon"><i class="fa fa-envelope"></i></span>
+        <input type="email" name="email" class="form-control-glass-sm has-icon"
+               value="{{ record.email }}" required>
+      </div>
+      <div class="input-wrap">
+        <label class="form-label-custom">Phone Number</label>
+        <span class="input-icon"><i class="fa fa-phone"></i></span>
+        <input type="text" name="phone" class="form-control-glass-sm has-icon"
+               value="{{ record.phone }}" required>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="submit" class="btn-glass btn-success-glass" style="flex:1;justify-content:center;height:44px;">
+          <i class="fa fa-save"></i> Update Record
+        </button>
+        <a href="/records" class="btn-glass" style="height:44px;align-items:center;">
+          <i class="fa fa-times"></i> Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

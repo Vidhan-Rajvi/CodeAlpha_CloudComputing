@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set active = "log" %}
+{% block title %}Duplicate Log — DataShield{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🚨 Duplicate Attempt Log</h1>
+  <p>All rejected records due to duplicate email or phone conflict</p>
+</div>
+
+<div class="glass-card">
+  {% if logs %}
+  <div style="overflow-x:auto;">
+    <table class="table-glass">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Attempted Name</th>
+          <th>Attempted Email</th>
+          <th>Attempted Phone</th>
+          <th>Conflict On</th>
+          <th>Attempted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ log.id }}</td>
+          <td>{{ log.attempted_name }}</td>
+          <td style="color:var(--text-muted);">{{ log.attempted_email }}</td>
+          <td style="color:var(--text-muted);">{{ log.attempted_phone }}</td>
+          <td>
+            <span style="background:rgba(239,68,68,0.2);color:#fca5a5;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">
+              {{ log.conflict_field }}
+            </span>
+          </td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">
+            {{ log.attempted_at.strftime('%d %b %Y %H:%M') }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:48px;color:var(--text-muted);">
+    <div style="font-size:3rem;margin-bottom:12px;">🎉</div>
+    <p>No duplicate attempts recorded. Your database is clean!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
